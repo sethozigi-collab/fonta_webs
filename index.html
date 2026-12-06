@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fonta</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F52380">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fonta">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('fonta:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<script>
+window.claude=window.claude||{use:async n=>n==='downloads'?{save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}:null};
+if('serviceWorker'in navigator&&location.protocol.indexOf('http')===0)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={theme:{extend:{colors:{ink:'rgb(var(--ink) / <alpha-value>)',panel:'rgb(var(--panel) / <alpha-value>)',rice:'rgb(var(--rice) / <alpha-value>)',ac:'rgb(var(--ac) / <alpha-value>)'},fontFamily:{sans:['Nunito','Inter','system-ui','sans-serif']}}}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<style>
+:root{--ink:253 252 249;--panel:255 255 255;--rice:20 18 14;--ac:245 35 128;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:10 10 10;--panel:20 20 20;--rice:253 246 227;color-scheme:dark}}
+:root[data-theme=dark]{--ink:10 10 10;--panel:20 20 20;--rice:253 246 227;color-scheme:dark}
+:root[data-theme=light]{--ink:253 252 249;--panel:255 255 255;--rice:20 18 14;color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body,#root{height:100%;margin:0;background:rgb(var(--ink));color:rgb(var(--rice));font-family:Nunito,Inter,system-ui,sans-serif;overflow:hidden}
+input,button{font-family:inherit}input[type=range]{accent-color:rgb(var(--ac))}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback}=React;
+const LOGO='data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIgImh0dHA6Ly93d3cudzMub3JnL0dyYXBoaWNzL1NWRy8xLjEvRFREL3N2ZzExLmR0ZCI+Cjxzdmcgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDExNzEgMTI0MSIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB4bWw6c3BhY2U9InByZXNlcnZlIiB4bWxuczphZmZpbml0eT0iaHR0cHM6Ly93d3cuYWZmaW5pdHkuc3R1ZGlvLyIgc3R5bGU9ImZpbGwtcnVsZTpldmVub2RkO2NsaXAtcnVsZTpldmVub2RkO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2UtbWl0ZXJsaW1pdDoyOyI+CiAgICA8ZyB0cmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwxLC04MDgzLjQ1NTUyMSwtMzI4My44MjYwNjUpIj4KICAgICAgICA8ZyB0cmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwxLC0wLjA5NDQ4OCwwKSI+CiAgICAgICAgICAgIDxnIGlkPSJGb250YS1mYXZpY29uLTEiIGFmZmluaXR5OmlkPSJGb250YSBmYXZpY29uIDEiIHRyYW5zZm9ybT0ibWF0cml4KDEsMCwwLDEsLTE0Ny44MjkwNjYsLTkuNjQxMTE1KSI+CiAgICAgICAgICAgICAgICA8ZyB0cmFuc2Zvcm09Im1hdHJpeCgzMC45NjkzMDcsMCwwLDMwLjk2OTMwNywzMzUzLjUxOTcwNiwtMjQ1MTAuNjkxODY4KSI+CiAgICAgICAgICAgICAgICAgICAgPHBhdGggZD0iTTE4NS44NTcsODk3Ljc5N0MxOTEuMDcyLDg5Ny43OTcgMTk1LjMwNyw5MDIuMDMyIDE5NS4zMDcsOTA3LjI0N0wxOTUuMzA3LDkyOC4zOTRDMTk1LjMwNyw5MzMuNjEgMTkxLjA3Miw5MzcuODQ1IDE4NS44NTcsOTM3Ljg0NUwxNjYuOTU2LDkzNy44NDVDMTYxLjc0MSw5MzcuODQ1IDE1Ny41MDYsOTMzLjYxIDE1Ny41MDYsOTI4LjM5NEwxNTcuNTA2LDkwNy4yNDdDMTU3LjUwNiw5MDIuMDMyIDE2MS43NDEsODk3Ljc5NyAxNjYuOTU2LDg5Ny43OTdMMTg1Ljg1Nyw4OTcuNzk3WiIgc3R5bGU9ImZpbGw6cmdiKDI0NSwzNSwxMjgpOyIvPgogICAgICAgICAgICAgICAgPC9nPgogICAgICAgICAgICAgICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMS4zNTU3ODMsMCwwLDEuMzU1NzgzLDI2NjAuNDkxNTYyLDI1NTUuNzU4MTk1KSI+CiAgICAgICAgICAgICAgICAgICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsMSwtNDA3LjQxMjk4NiwtMTE2LjQzMDcwNykiPgogICAgICAgICAgICAgICAgICAgICAgICA8cGF0aCBkPSJNNDk0OC4xMTgsMTAzNS45NjhDNTA2OC40MzYsMTAzNS45NjggNTE2Ni4xMiwxMTMzLjY1MiA1MTY2LjEyLDEyNTMuOTdDNTE2Ni4xMiwxMzc0LjI4OSA1MDY4LjQzNiwxNDcxLjk3MiA0OTQ4LjExOCwxNDcxLjk3MkM0ODI3Ljc5OSwxNDcxLjk3MiA0NzMwLjExNiwxMzc0LjI4OSA0NzMwLjExNiwxMjUzLjk3QzQ3MzAuMTE2LDExMzMuNjUyIDQ4MjcuNzk5LDEwMzUuOTY4IDQ5NDguMTE4LDEwMzUuOTY4Wk00OTQ4LjExOCwxMDkwLjE4MkM0ODU3LjcyLDEwOTAuMTgyIDQ3ODQuMzI5LDExNjMuNTczIDQ3ODQuMzI5LDEyNTMuOTdDNDc4NC4zMjksMTM0NC4zNjggNDg1Ny43MiwxNDE3Ljc1OSA0OTQ4LjExOCwxNDE3Ljc1OUM1MDM4LjUxNSwxNDE3Ljc1OSA1MTExLjkwNiwxMzQ0LjM2OCA1MTExLjkwNiwxMjUzLjk3QzUxMTEuOTA2LDExNjMuNTczIDUwMzguNTE1LDEwOTAuMTgyIDQ5NDguMTE4LDEwOTAuMTgyWiIvPgogICAgICAgICAgICAgICAgICAgIDwvZz4KICAgICAgICAgICAgICAgICAgICA8ZyB0cmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwxLC00MDcuNDEyOTg2LC0xMzYuNDMwNzA3KSI+CiAgICAgICAgICAgICAgICAgICAgICAgIDxwYXRoIGQ9Ik00NzA2LjYzNCw4MjUuOTI1QzQ2OTYuODg2LDgxNi42NjQgNDY5Ni40OSw4MDEuMjMxIDQ3MDUuNzUyLDc5MS40ODNDNDcxNS4wMTMsNzgxLjczNSA0NzMwLjQ0Niw3ODEuMzM5IDQ3NDAuMTk0LDc5MC42MDFMNDkwOS4xMTQsOTUxLjA4NEw0OTA5LjExNCw4ODEuNzA1QzQ5MDkuMTE0LDg2OC4yNSA0OTIwLjAyMiw4NTcuMzQyIDQ5MzMuNDc3LDg1Ny4zNDJMNTE3Mi44MjIsODU3LjM0MkM1MTg2LjI2OCw4NTcuMzQyIDUxOTcuMTg0LDg2OC4yNTkgNTE5Ny4xODQsODgxLjcwNUM1MTk3LjE4NCw4OTUuMTUxIDUxODYuMjY4LDkwNi4wNjcgNTE3Mi44MjIsOTA2LjA2N0w0OTU3LjgzOSw5MDYuMDY3TDQ5NTcuODM5LDEwMDcuODMzQzQ5NTcuODM5LDEwMTcuNTc0IDQ5NTIuMDM3LDEwMjYuMzc4IDQ5NDMuMDg3LDEwMzAuMjJDNDkzNC4xMzcsMTAzNC4wNjIgNDkyMy43NTgsMTAzMi4yMDQgNDkxNi42OTYsMTAyNS40OTZMNDcwNi42MzQsODI1LjkyNVoiLz4KICAgICAgICAgICAgICAgICAgICA8L2c+CiAgICAgICAgICAgICAgICA8L2c+CiAgICAgICAgICAgIDwvZz4KICAgICAgICA8L2c+CiAgICA8L2c+Cjwvc3ZnPgo=';
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=u=>{let c=-1;for(const b of u)c=crcT[(c^b)&255]^(c>>>8);return(c^-1)>>>0};
+const zip=files=>{const e=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const[name,data]of files){const n=e.encode(name),u=new Uint8Array(data),c=crc(u),h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,u.length,true);h.setUint32(22,u.length,true);h.setUint16(26,n.length,true);
+  parts.push(new Uint8Array(h.buffer),n,u);
+  const d=new DataView(new ArrayBuffer(46));d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint16(14,0x21,true);d.setUint32(16,c,true);d.setUint32(20,u.length,true);d.setUint32(24,u.length,true);d.setUint16(28,n.length,true);d.setUint32(42,off,true);
+  cd.push(new Uint8Array(d.buffer),n);off+=30+n.length+u.length}
+ const cl=cd.reduce((a,x)=>a+x.length,0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cl,true);z.setUint32(16,off,true);
+ return new Blob([...parts,...cd,new Uint8Array(z.buffer)],{type:'application/zip'})};
+const gz=async str=>{const b=new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(o)};
+const gun=async b=>new Response(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+function Drafts({col,onOpen}){const[rows,setRows]=useState(null);
+ const load=async()=>{try{const q=await col.get();setRows(q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.t-a.t))}catch(e){setRows([])}};
+ useEffect(()=>{load()},[]);
+ return <div className="space-y-1.5 max-h-64 overflow-y-auto">{rows===null?<div className="text-sm opacity-60">Loading…</div>:!rows.length?<div className="text-sm opacity-60">No drafts yet. Use File → Save Draft to Account.</div>:rows.map(r=><div key={r.id} className="flex items-center gap-2 text-sm border border-rice/10 rounded px-2 py-1.5"><div className="flex-1 min-w-0"><div className="truncate font-semibold">{r.n}</div><div className="text-xs opacity-60">{new Date(r.t).toLocaleString()} · {r.g} glyphs</div></div><button onClick={()=>onOpen(r)} className="px-2 py-1 rounded bg-ac text-white text-xs">Open</button><button onClick={async()=>{try{await col.doc(r.id).delete();load()}catch(e){}}} className="px-2 py-1 rounded border border-rice/15 text-xs">Delete</button></div>)}</div>}
+const N=(x,y)=><rect x={x-1.5} y={y-1.5} width="3" height="3" fill="currentColor" stroke="none"/>;
+const ICONS={
+ select:<path d="M6 4l12 7.5-5.5 1.3L9.5 19z"/>,
+ knife:<><path d="M4.5 19.5l3-1 11-11-2.5-2.5-11 11z"/><path d="M13 9l2 2"/></>,
+ measure:<><path d="M4 15L15 4l5 5L9 20z"/><path d="M8 11l2 2M11 8l2 2M14 5l2 2"/></>,
+ anchor:<><path d="M12 4l8 8-8 8-8-8z"/><circle cx="12" cy="12" r="1.3"/></>,
+ pen:<><path d="M12 3.5l5.5 8-3.2 7h-4.6l-3.2-7z"/><circle cx="12" cy="12" r="1.3"/><path d="M12 13.3v5.2M9.5 21h5"/></>,
+ eraser:<><path d="M4 15.5l8.5-8.5 6 6-6 6H8.5z"/><path d="M8 11.5l6 6M12.5 19h8"/></>,
+ rect:<><rect x="5" y="7" width="14" height="10"/>{N(5,7)}{N(19,7)}{N(19,17)}{N(5,17)}</>,
+ oval:<><ellipse cx="12" cy="12" rx="8" ry="5.5"/>{N(20,12)}{N(12,6.5)}{N(4,12)}{N(12,17.5)}</>,
+ hand:<><path d="M7.5 11V6.5M10.5 11V4.5M13.5 11V5.5M16.5 11V7.5"/><path d="M5.5 12.5c0-1 .8-1.5 1.5-1.5h9c1 0 1.5.8 1.5 1.5v2.5c0 3.5-2.5 6-6 6s-6-2.5-6-6z"/></>,
+ zoom:<><circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></>};
+const Ico=({k})=><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{ICONS[k]}</svg>;
+const UPM=1000,ASC=800,CAP=700,XH=500,DESC=-200;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const blank=()=>({w:600,paths:[]});
+const done=g=>!!g&&g.paths.some(p=>p.pts.length>1);
+const segs=p=>{const a=p.pts,n=a.length,o=[];for(let i=0;i<(p.closed?n:n-1);i++)o.push([a[i],a[(i+1)%n]]);return o};
+const D=p=>{if(!p.pts.length)return'';let d=`M${p.pts[0].x} ${p.pts[0].y}`;for(const[A,B]of segs(p))d+=`C${A.x+A.ox} ${A.y+A.oy} ${B.x+B.ix} ${B.y+B.iy} ${B.x} ${B.y}`;return d+(p.closed?'Z':'')};
+const flat=p=>{const r=[];for(const[A,B]of segs(p))for(let t=0;t<1;t+=.125){const u=1-t,f=(a,b,c,d)=>u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d;r.push([f(A.x,A.x+A.ox,B.x+B.ix,B.x),f(A.y,A.y+A.oy,B.y+B.iy,B.y)])}return r};
+const area=f=>f.reduce((s,a,i)=>{const b=f[(i+1)%f.length];return s+a[0]*b[1]-b[0]*a[1]},0)/2;
+const inside=(q,f)=>{let c=false;for(let i=0,j=f.length-1;i<f.length;j=i++)if((f[i][1]>q[1])!=(f[j][1]>q[1])&&q[0]<(f[j][0]-f[i][0])*(q[1]-f[i][1])/(f[j][1]-f[i][1])+f[i][0])c=!c;return c};
+const bounds=g=>{const a=g.paths.flatMap(p=>[...flat(p),...p.pts.map(t=>[t.x,t.y])]);return a.length?{x0:Math.min(...a.map(q=>q[0])),x1:Math.max(...a.map(q=>q[0])),y0:Math.min(...a.map(q=>q[1])),y1:Math.max(...a.map(q=>q[1]))}:null};
+const SETS={Upper:[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],Lower:[...'abcdefghijklmnopqrstuvwxyz'],Digits:[...'0123456789'],Symbols:[...'!?.,:;-\'"()&@#$%+=/*_[]{}<>|~^€£¥©®°§¶•…«»'],Accents:[...'ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿ\u1EB8\u1EB9\u1ECC\u1ECD\u1E62\u1E63'],Marks:[...'\u0300\u0301\u0302\u0303\u0304\u0306\u0307\u0308\u030A\u030C\u0323\u0327']};
+const CATS=Object.keys(SETS),CHARS=CATS.flatMap(k=>SETS[k]),catOf=c=>CATS.find(k=>SETS[k].includes(c))||'Symbols';
+const PRESETS=['Hamburgefonstiv','AVATAWAYTVWo.,Te','HOHOnonoHAVA 0123','\u1EB9 \u1ECD \u1E63 é ñ ü å Ç'];
+const fld="bg-ink border border-rice/15 rounded px-2 py-1 text-sm outline-none focus:border-ac";
+let T={ac:'#F52380',fg:'#14120E',bg:'#FDFCF9'};
+const THEMES={light:{ac:'#F52380',fg:'#14120E',bg:'#FDFCF9'},dark:{ac:'#F52380',fg:'#FDF6E3',bg:'#0A0A0A'}};
+// Outer contours clockwise, counters counter-clockwise (font winding rules)
+const fix=(g,o=-1)=>{const ps=g.paths.filter(p=>p.pts.length>2),fl=ps.map(p=>flat({...p,closed:true}));ps.forEach((p,i)=>{p.closed=true;const depth=fl.reduce((c,f,j)=>j!==i&&inside(fl[i][0],f)?c+1:c,0);if(Math.sign(area(fl[i]))!==(depth%2?-o:o)){p.pts.reverse();p.pts.forEach(t=>{[t.ix,t.ox]=[t.ox,t.ix];[t.iy,t.oy]=[t.oy,t.iy]})}})};
+const toOT=g=>{const c=clone(g);fix(c,1);const path=new opentype.Path();for(const p of c.paths.filter(q=>q.pts.length>2)){path.moveTo(p.pts[0].x,p.pts[0].y);for(const[A,B]of segs(p))path.curveTo(A.x+A.ox,A.y+A.oy,B.x+B.ix,B.y+B.iy,B.x,B.y);path.close()}return path};
+const split=(A,B,t)=>{const L=(a,b)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],p0=[A.x,A.y],p1=[A.x+A.ox,A.y+A.oy],p2=[B.x+B.ix,B.y+B.iy],p3=[B.x,B.y],a=L(p0,p1),b=L(p1,p2),c=L(p2,p3),d=L(a,b),e=L(b,c),f=L(d,e);A.ox=a[0]-A.x;A.oy=a[1]-A.y;B.ix=c[0]-B.x;B.iy=c[1]-B.y;return{x:f[0],y:f[1],ix:d[0]-f[0],iy:d[1]-f[1],ox:e[0]-f[0],oy:e[1]-f[1],s:1}};
+const roots=(a,b,c,d)=>{const u=b-a,v=c-b,w=d-c,q=u-2*v+w,r=2*(v-u),o=[];if(Math.abs(q)<1e-9){if(Math.abs(r)>1e-9)o.push(-u/r)}else{const D=r*r-4*q*u;if(D>=0){const z=Math.sqrt(D);o.push((-r+z)/(2*q),(-r-z)/(2*q))}}return o.filter(t=>t>.001&&t<.999)};
+const extremes=g=>g.paths.forEach(p=>{const out=[],n=p.pts.length;for(let i=0;i<n;i++){let A=p.pts[i];out.push(A);if(i===n-1&&!p.closed)break;const B=p.pts[(i+1)%n];if(!(A.ox||A.oy||B.ix||B.iy))continue;const ts=[...roots(A.x,A.x+A.ox,B.x+B.ix,B.x),...roots(A.y,A.y+A.oy,B.y+B.iy,B.y)].sort((x,y)=>x-y);let t0=0;for(const t of ts){const tt=(t-t0)/(1-t0);if(tt<.001||tt>.999)continue;const N=split(A,B,tt);out.push(N);A=N;t0=t}}p.pts=out});
+function parseD(d){const t=d.match(/[a-zA-Z]|[-+]?(?:\d*\.\d+|\d+\.?)(?:e[-+]?\d+)?/g)||[],o=[];let i=0,c='',x=0,y=0,sx=0,sy=0,qx=0,qy=0,lc=0,lx=0,ly=0,p=null;const n=()=>+t[i++];
+ const add=(X,Y)=>{const q={x:X,y:Y,ix:0,iy:0,ox:0,oy:0,s:0};p.pts.push(q);return q};
+ const cub=(a,b,e,f,X,Y)=>{const l=p.pts[p.pts.length-1];l.ox=a-l.x;l.oy=b-l.y;const q=add(X,Y);q.ix=e-X;q.iy=f-Y;lx=e;ly=f;x=X;y=Y};
+ while(i<t.length){if(/[a-zA-Z]/.test(t[i]))c=t[i++];const ab=c<'a',R=c.toUpperCase(),ox=ab?0:x,oy=ab?0:y;
+  if(R==='M'){const X=n()+ox,Y=n()+oy;p={closed:false,pts:[]};o.push(p);add(X,Y);x=sx=X;y=sy=Y;c=ab?'L':'l';lc=0}
+  else if(R==='Z'){if(p){p.closed=true;const f=p.pts[0],l=p.pts[p.pts.length-1];if(p.pts.length>1&&Math.hypot(f.x-l.x,f.y-l.y)<.01){f.ix=l.ix;f.iy=l.iy;p.pts.pop()}}x=sx;y=sy;lc=0}
+  else if(!p)break;
+  else if(R==='L'){const X=n()+ox,Y=n()+oy;add(X,Y);x=X;y=Y;lc=0}
+  else if(R==='H'){const X=n()+ox;add(X,y);x=X;lc=0}
+  else if(R==='V'){const Y=n()+oy;add(x,Y);y=Y;lc=0}
+  else if(R==='C'){cub(n()+ox,n()+oy,n()+ox,n()+oy,n()+ox,n()+oy);lc=1}
+  else if(R==='S'){const a=lc===1?2*x-lx:x,b=lc===1?2*y-ly:y;cub(a,b,n()+ox,n()+oy,n()+ox,n()+oy);lc=1}
+  else if(R==='Q'||R==='T'){const X1=R==='Q'?n()+ox:(lc===2?2*x-qx:x),Y1=R==='Q'?n()+oy:(lc===2?2*y-qy:y),X=n()+ox,Y=n()+oy;cub(x+2/3*(X1-x),y+2/3*(Y1-y),X+2/3*(X1-X),Y+2/3*(Y1-Y),X,Y);qx=X1;qy=Y1;lc=2}
+  else i++}
+ return o.filter(q=>q.pts.length>1)}
+const xf=(ps,a,b,tx,ty)=>ps.map(p=>({...p,pts:p.pts.map(q=>({...q,x:Math.round(q.x*a+tx),y:Math.round(q.y*b+ty),ix:Math.round(q.ix*a),iy:Math.round(q.iy*b),ox:Math.round(q.ox*a),oy:Math.round(q.oy*b)}))}));
+const cmdD=c=>c.map(k=>k.type==='Z'?'Z':k.type+[k.x1,k.y1,k.x2,k.y2,k.x,k.y].filter(v=>v!==undefined).join(' ')).join('');
+const svgToGlyph=t=>{const x=new DOMParser().parseFromString(t,'image/svg+xml'),ps=[...x.querySelectorAll('path')].flatMap(e=>parseD(e.getAttribute('d')||''));if(!ps.length)return null;
+ const a=ps.flatMap(p=>p.pts),x0=Math.min(...a.map(q=>q.x)),x1=Math.max(...a.map(q=>q.x)),y0=Math.min(...a.map(q=>q.y)),y1=Math.max(...a.map(q=>q.y)),k=700/Math.max(y1-y0,1);
+ return{w:Math.round((x1-x0)*k)+120,paths:xf(ps,k,-k,60-x0*k,y1*k)}};
+const shapePath=(t,a,b,c,d)=>{const x0=Math.min(a,c),x1=Math.max(a,c),y0=Math.min(b,d),y1=Math.max(b,d),mk=(x,y,ix,iy,ox,oy)=>({x,y,ix:Math.round(ix),iy:Math.round(iy),ox:Math.round(ox),oy:Math.round(oy),s:t==='oval'?1:0});
+ if(t==='rect')return{closed:true,pts:[mk(x0,y0,0,0,0,0),mk(x1,y0,0,0,0,0),mk(x1,y1,0,0,0,0),mk(x0,y1,0,0,0,0)]};
+ const rx=(x1-x0)/2,ry=(y1-y0)/2,cx=x0+rx,cy=y0+ry,K=.5523;
+ return{closed:true,pts:[mk(x1,cy,0,-ry*K,0,ry*K),mk(cx,y1,rx*K,0,-rx*K,0),mk(x0,cy,0,ry*K,0,-ry*K),mk(cx,y0,-rx*K,0,rx*K,0)]}};
+const toWoff=async buf=>{const v=new DataView(buf),nt=v.getUint16(4),tb=[],z=async b=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+ for(let i=0;i<nt;i++){const o=12+i*16;tb.push({tag:v.getUint32(o),sum:v.getUint32(o+4),off:v.getUint32(o+8),len:v.getUint32(o+12)})}
+ let off=44+nt*20;for(const e of tb){const raw=new Uint8Array(buf,e.off,e.len);let c=await z(raw);if(c.length>=e.len)c=raw;e.c=c;e.o=off;off+=(c.length+3)&~3}
+ const out=new Uint8Array(off),w=new DataView(out.buffer);w.setUint32(0,0x774F4646);w.setUint32(4,v.getUint32(0));w.setUint32(8,off);w.setUint16(12,nt);w.setUint32(16,buf.byteLength);
+ tb.forEach((e,i)=>{const o=44+i*20;w.setUint32(o,e.tag);w.setUint32(o+4,e.o);w.setUint32(o+8,e.c.length);w.setUint32(o+12,e.len);w.setUint32(o+16,e.sum);out.set(e.c,e.o)});return out.buffer};
+
+const BOT=new Set(['\u0323','\u0327']);
+// Anchors: base glyphs have top/bottom; combining marks have _top/_bottom (their attach point)
+const autoA=(g,mk)=>{const b=bounds(g);if(!b)return;const cx=Math.round((b.x0+b.x1)/2),y0=Math.round(b.y0),y1=Math.round(b.y1);g.a=mk?{_top:[cx,y0],_bottom:[cx,y1]}:{top:[cx,y1+30],bottom:[cx,y0-30]}};
+const compose=(c,gs)=>{const parts=[...c.normalize('NFD')];if(parts.length<2)return null;const bs=gs[parts[0]];if(!done(bs)||!bs.a)return null;
+ const out={w:bs.w,paths:clone(bs.paths),a:clone(bs.a)};
+ for(const m of parts.slice(1)){const mg=gs[m];if(!done(mg))return null;const at=BOT.has(m)?'bottom':'top',ma=mg.a&&mg.a['_'+at],ba=out.a[at];if(!ma||!ba)return null;
+  const dx=ba[0]-ma[0],dy=ba[1]-ma[1],mb=bounds(mg);out.paths.push(...xf(clone(mg.paths),1,1,dx,dy));
+  out.a[at]=mg.a[at]?[mg.a[at][0]+dx,mg.a[at][1]+dy]:[ba[0],Math.round(at==='top'?mb.y1+dy+30:mb.y0+dy-30)]}
+ return out};
+const knife=(g,L)=>{let n=0;const[ax,ay,bx,by]=L;
+ const hit=(A,B)=>{const r=[],N=24,P=t=>{const u=1-t;return[u*u*u*A.x+3*u*u*t*(A.x+A.ox)+3*u*t*t*(B.x+B.ix)+t*t*t*B.x,u*u*u*A.y+3*u*u*t*(A.y+A.oy)+3*u*t*t*(B.y+B.iy)+t*t*t*B.y]};
+  let p=P(0);for(let k=1;k<=N;k++){const q=P(k/N),d1=[q[0]-p[0],q[1]-p[1]],d2=[bx-ax,by-ay],den=d1[0]*d2[1]-d1[1]*d2[0];
+   if(Math.abs(den)>1e-9){const u=((ax-p[0])*d2[1]-(ay-p[1])*d2[0])/den,w=((ax-p[0])*d1[1]-(ay-p[1])*d1[0])/den;if(u>=0&&u<1&&w>=0&&w<=1){const t=(k-1+u)/N;if(t>.002&&t<.998)r.push(t)}}p=q}return r};
+ const out=[];
+ for(const path of g.paths){if(!path.closed||path.pts.length<3){out.push(path);continue}
+  const m=path.pts.length,ts=path.pts.map((A,i)=>hit(A,path.pts[(i+1)%m]));
+  if(ts.reduce((a,b)=>a+b.length,0)!==2){out.push(path);continue}
+  const pts=[];path.pts.forEach((A0,i)=>{let A=A0;pts.push(A);const B=path.pts[(i+1)%m];let t0=0;for(const t of ts[i]){const N=split(A,B,(t-t0)/(1-t0));N.cut=1;pts.push(N);A=N;t0=t}});
+  const [i,j]=pts.map((q,x)=>q.cut?x:-1).filter(x=>x>=0),cl=q=>({...q,s:q.cut?0:q.s,cut:0}),PA=pts.slice(i,j+1).map(cl),PB=[...pts.slice(j),...pts.slice(0,i+1)].map(cl);
+  for(const P of[PA,PB]){P[0].ix=P[0].iy=0;P[P.length-1].ox=P[P.length-1].oy=0}
+  out.push({closed:true,pts:PA},{closed:true,pts:PB});n++}
+ g.paths=out;return n};
+// OpenType GPOS "kern" feature (PairPos format 1) from [[leftGid,rightGid,value],...]
+const mkGpos=pairs=>{const by=new Map();for(const[l,r,v]of pairs){if(!by.has(l))by.set(l,[]);by.get(l).push([r,v])}
+ const ls=[...by.keys()].sort((a,b)=>a-b),n=ls.length,b=[],u=(...v)=>v.forEach(x=>b.push((x>>8)&255,x&255)),tag=t=>[...t].forEach(c=>b.push(c.charCodeAt(0)));
+ u(1,0,10,30,44);u(1);tag('DFLT');u(8);u(4,0);u(0,0xFFFF,1,0);u(1);tag('kern');u(8);u(0,1,0);u(1,4);u(2,0,1,8);
+ const covOff=10+2*n;let ps=covOff+4+2*n;const offs=ls.map(l=>{const o=ps;ps+=2+4*by.get(l).length;return o});
+ u(1,covOff,4,0,n);offs.forEach(o=>u(o));u(1,n);ls.forEach(l=>u(l));
+ ls.forEach(l=>{const a=by.get(l).sort((x,y)=>x[0]-y[0]);u(a.length);a.forEach(([r,v])=>u(r,v&0xFFFF))});return new Uint8Array(b)};
+const addTable=(buf,tg,data)=>{const v=new DataView(buf),n=v.getUint16(4),ents=[];
+ for(let i=0;i<n;i++){const o=12+i*16;ents.push({tag:v.getUint32(o),len:v.getUint32(o+12),dat:new Uint8Array(buf,v.getUint32(o+8),v.getUint32(o+12))})}
+ ents.push({tag:[...tg].reduce((a,c)=>a*256+c.charCodeAt(0),0),len:data.length,dat:data});ents.sort((a,b)=>a.tag-b.tag);
+ let off=12+ents.length*16;ents.forEach(e=>{e.off=off;off+=(e.len+3)&~3});
+ const out=new Uint8Array(off),w=new DataView(out.buffer),sr=Math.pow(2,Math.floor(Math.log2(ents.length)));
+ w.setUint32(0,v.getUint32(0));w.setUint16(4,ents.length);w.setUint16(6,sr*16);w.setUint16(8,Math.log2(sr));w.setUint16(10,ents.length*16-sr*16);
+ const cs=u=>{let s=0;for(let i=0;i<u.length;i+=4)s=(s+u[i]*16777216+(u[i+1]||0)*65536+(u[i+2]||0)*256+(u[i+3]||0))%4294967296;return s};
+ let headOff=-1;ents.forEach(e=>{out.set(e.dat,e.off);if(e.tag===0x68656164){headOff=e.off;out.fill(0,e.off+8,e.off+12)}});
+ ents.forEach((e,i)=>{const o=12+i*16;w.setUint32(o,e.tag);w.setUint32(o+4,cs(out.subarray(e.off,e.off+((e.len+3)&~3))));w.setUint32(o+8,e.off);w.setUint32(o+12,e.len)});
+ if(headOff>=0)w.setUint32(headOff+8,(0xB1B0AFBA-cs(out)+4294967296)%4294967296);return out.buffer};
+const mul=(A,B)=>[A[0]*B[0]+A[2]*B[1],A[1]*B[0]+A[3]*B[1],A[0]*B[2]+A[2]*B[3],A[1]*B[2]+A[3]*B[3],A[0]*B[4]+A[2]*B[5]+A[4],A[1]*B[4]+A[3]*B[5]+A[5]];
+const xform=(g,m)=>{const T=(x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]],V=(x,y)=>[m[0]*x+m[2]*y,m[1]*x+m[3]*y],R=Math.round;g.paths.forEach(p=>p.pts.forEach(q=>{const a=T(q.x,q.y),i=V(q.ix,q.iy),o=V(q.ox,q.oy);Object.assign(q,{x:R(a[0]),y:R(a[1]),ix:R(i[0]),iy:R(i[1]),ox:R(o[0]),oy:R(o[1])})}));for(const k in g.a||{}){const a=T(...g.a[k]);g.a[k]=[R(a[0]),R(a[1])]}};
+const doX=(g,v)=>{const sx=(+v.sx||100)/100,sy=(+v.sy||100)/100,t=Math.tan((+v.sl||0)*Math.PI/180),r=(+v.r||0)*Math.PI/180,f=(v.f||'').trim().toLowerCase(),fh=f==='h'?-1:1,fv=f==='v'?-1:1;
+ xform(g,mul([1,0,t,1,0,0],[sx*fh,0,0,sy*fv,fh<0?g.w*sx:0,fv<0?CAP*sy:0]));g.w=Math.round(g.w*sx);
+ if(r){const b=bounds(g);if(b){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,c=Math.cos(r),n=Math.sin(r);xform(g,[c,n,-n,c,cx-c*cx+n*cy,cy-n*cx-c*cy])}}};
+const sbear=(g,l,r)=>{const b=bounds(g);if(!b)return;const dx=l===''?0:Math.round(+l-b.x0);if(dx){g.paths.forEach(p=>p.pts.forEach(q=>q.x+=dx));Object.values(g.a||{}).forEach(v=>v[0]+=dx)}g.w=r===''?g.w+dx:Math.round(b.x1+dx+(+r))};
+const fillD=g=>{const c=clone(g);fix(c);return c.paths.filter(p=>p.pts.length>2).map(D).join('')};
+const Gl=({g,s,c=T.fg})=>{const d=React.useMemo(()=>fillD(g),[g]);return <svg width={g.w*s/UPM} height={s} viewBox={`0 ${-ASC} ${g.w} ${UPM}`} style={{display:'inline-block',verticalAlign:'bottom'}}><g transform="scale(1,-1)"><path d={d} fill={c} fillRule="nonzero"/></g></svg>};
+
+const F=({l,v,f})=>{const [t,setT]=useState(String(v));useEffect(()=>setT(String(v)),[v]);return <label className="block text-xs opacity-80">{l}<input inputMode="decimal" className={'w-full '+fld} value={t} onChange={e=>{setT(e.target.value);const n=parseFloat(e.target.value);if(!isNaN(n))f(Math.round(n))}}/></label>};
+function MenuBar({menus,right}){
+ const [open,setOpen]=useState(-1),[at,setAt]=useState({x:0,y:0}),ref=useRef(),go=(i,e)=>{const r=e.currentTarget.getBoundingClientRect();setAt({x:Math.min(r.left,Math.max(0,window.innerWidth-240)),y:r.bottom+2});setOpen(i)};
+ useEffect(()=>{const f=e=>{if(!ref.current.contains(e.target))setOpen(-1)};document.addEventListener('mousedown',f);return()=>document.removeEventListener('mousedown',f)},[]);
+ return <div ref={ref} className="flex items-center h-9 px-2 bg-panel border-b border-rice/10 text-sm shrink-0 overflow-x-auto">
+  <img src={LOGO} alt="Fonta" className="h-6 w-6 mr-1.5 shrink-0" draggable={false}/><span className="font-extrabold mr-3 tracking-tight">Fonta</span>
+  {menus.map((m,i)=><div key={m.l} className="relative">
+   <button onClick={e=>open===i?setOpen(-1):go(i,e)} onMouseEnter={e=>open>=0&&go(i,e)} className={`px-2.5 py-1 rounded ${open===i?'bg-rice/10':'hover:bg-rice/5'}`}>{m.l}</button>
+   {open===i&&<div style={{left:at.x,top:at.y}} className="fixed z-50 min-w-[230px] max-h-[70vh] overflow-y-auto bg-panel border border-rice/15 rounded-lg shadow-2xl py-1">
+    {m.items.map((it,j)=>it.sep?<div key={j} className="my-1 border-t border-rice/10"/>:
+     <button key={j} disabled={it.d} onClick={()=>{setOpen(-1);it.f()}} className="w-full flex items-center px-3 py-1.5 text-left hover:bg-ac hover:text-white disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-rice">
+      <span className="w-4 text-xs">{it.c?'✓':''}</span><span className="flex-1">{it.l}</span><span className="ml-6 text-xs opacity-60">{it.k}</span></button>)}
+   </div>}
+  </div>)}
+ <div className="ml-auto flex items-center gap-1 pl-2 shrink-0">{right}</div>
+ </div>;
+}
+
+function GlyphList({chars,doc,cur,setCur,onAdd,flt,setFlt,big,onOpen}){
+ const {q,cat,st}=flt,hex=c=>'U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0');
+ const list=chars.filter(c=>(cat==='All'||catOf(c)===cat)&&(st==='All'||(st==='Done')===done(doc.glyphs[c]))&&(!q||c.includes(q)||q.toUpperCase()===hex(c)));
+ const up=o=>setFlt({...flt,...o});
+ return <div className={big?'flex-1 min-h-0 flex flex-col p-4 gap-3':'md:w-56 h-20 md:h-auto shrink-0 bg-panel border-b md:border-b-0 md:border-r border-rice/10 flex md:flex-col p-2 gap-2 min-h-0'}>
+  <div className={big?'flex flex-wrap gap-2':'hidden md:flex flex-col gap-2'}>
+   <div className="flex gap-2 flex-1"><input value={q} onChange={e=>up({q:e.target.value})} placeholder="Search glyph or U+0041" className={fld+' flex-1 min-w-0'}/><button onClick={onAdd} className="px-2 rounded bg-ac text-white font-bold" title="Add glyph">+</button></div>
+   <div className="flex gap-2"><select value={cat} onChange={e=>up({cat:e.target.value})} className={fld+' flex-1 min-w-0'}>{['All',...CATS].map(c=><option key={c}>{c}</option>)}</select>
+    <select value={st} onChange={e=>up({st:e.target.value})} className={fld}>{['All','Done','Empty'].map(c=><option key={c}>{c}</option>)}</select></div></div>
+  <div className={big?'grid gap-2 overflow-auto content-start flex-1 min-h-0':'flex md:grid md:grid-cols-4 gap-1.5 overflow-auto content-start flex-1 min-h-0'} style={big?{gridTemplateColumns:'repeat(auto-fill,minmax(84px,1fr))'}:undefined}>
+   {list.map(c=>{const g=doc.glyphs[c],d=done(g),lb=catOf(c)==='Marks'?'◌'+c:c;return <button key={c} onClick={()=>setCur(c)} onDoubleClick={()=>onOpen&&onOpen(c)} title={hex(c)} className={`relative shrink-0 ${big?'aspect-square':'w-11 h-11 md:w-auto md:aspect-square'} rounded-md flex items-center justify-center border ${cur===c?'border-ac bg-ac/25':d?'border-ac/60 bg-ac/10':'border-rice/10 hover:border-rice/30'}`}>
+    {d?<Gl g={g} s={big?56:30}/>:<span className="opacity-40 text-lg">{lb}</span>}<span className="absolute top-0.5 left-1 text-[9px] opacity-40">{d?lb:''}</span></button>})}
+   {!list.length&&<div className="text-xs opacity-50 p-2">No glyphs match.</div>}
+  </div></div>;
+}
+
+function Canvas({g,tool,sel,setSel,edit,snap,zoom,setZoom,grid,guides,empty,penR,pan,setPan,isMark,say,bg}){
+ const ref=useRef(),drag=useRef(null),lnR=useRef(null),[ln,setLn]=useState(null),[ms,setMs]=useState(null),[sz,setSz]=useState({w:600,h:500});
+ useEffect(()=>{setMs(null);setLn(null)},[tool]);
+ useEffect(()=>{const o=new ResizeObserver(([e])=>setSz({w:e.contentRect.width,h:e.contentRect.height}));o.observe(ref.current);return()=>o.disconnect()},[]);
+ const k=sz.h*.8/UPM*zoom,ox=sz.w/2-g.w*k/2+pan[0],oy=sz.h/2+300*k+pan[1];
+ const fd=React.useMemo(()=>fillD(g),[g]);
+ const pos=e=>{const r=ref.current.getBoundingClientRect();return[Math.round((e.clientX-r.left-ox)/k),Math.round(-(e.clientY-r.top-oy)/k)]};
+ const grab=(e,t,pi,ki)=>{e.stopPropagation();ref.current.setPointerCapture(e.pointerId);snap();setSel({pi,ki});drag.current={t,pi,ki}};
+ const ptDown=(e,pi,ki)=>{const p=g.paths[pi];
+  if(tool==='eraser'){e.stopPropagation();snap();edit(x=>{x.paths[pi].pts.splice(ki,1);if(!x.paths[pi].pts.length)x.paths.splice(pi,1)},false);penR.current=-1;setSel(null);return}
+  if(tool==='pen'&&penR.current===pi&&ki===0&&p.pts.length>2){e.stopPropagation();snap();edit(x=>{x.paths[pi].closed=true},false);penR.current=-1;return}
+  if(tool==='select'||tool==='pen')grab(e,'pt',pi,ki)};
+ const down=e=>{const[x,y]=pos(e);
+  if(tool==='hand'){ref.current.setPointerCapture(e.pointerId);drag.current={t:'hand',sx:e.clientX,sy:e.clientY,p:[...pan]}}
+  else if(tool==='rect'||tool==='oval'){snap();const pi=g.paths.length;edit(q=>{q.paths.push(shapePath(tool,x,y,x,y))},false);ref.current.setPointerCapture(e.pointerId);drag.current={t:'shape',pi,x0:x,y0:y}}
+  else if(tool==='knife'||tool==='measure'){ref.current.setPointerCapture(e.pointerId);drag.current={t:tool==='knife'?'knife':'ms',x0:x,y0:y}}
+  else if(tool==='anchor'){const near=Object.entries(g.a||{}).find(([,v])=>Math.hypot(v[0]-x,v[1]-y)<12/k),n=near?near[0]:(isMark?'_':'')+(e.altKey?'bottom':'top');snap();if(!near)edit(q=>{q.a=q.a||{};q.a[n]=[x,y]},false);ref.current.setPointerCapture(e.pointerId);drag.current={t:'anc',n}}
+  else if(tool==='zoom')setZoom(z=>Math.max(.3,Math.min(6,z*(e.altKey?.8:1.25))));
+  else if(tool==='select')setSel(null);
+  else if(tool==='pen'){let pi=penR.current>=0&&g.paths[penR.current]&&!g.paths[penR.current].closed?penR.current:g.paths.length;const ki=g.paths[pi]?g.paths[pi].pts.length:0;
+   snap();edit(q=>{if(!q.paths[pi])q.paths.push({closed:false,pts:[]});q.paths[pi].pts.push({x,y,ix:0,iy:0,ox:0,oy:0,s:0})},false);
+   penR.current=pi;setSel({pi,ki});ref.current.setPointerCapture(e.pointerId);drag.current={t:'new',pi,ki}}};
+ const move=e=>{const d=drag.current;if(!d)return;if(d.t==='hand'){setPan([d.p[0]+e.clientX-d.sx,d.p[1]+e.clientY-d.sy]);return}const[x,y]=pos(e);if(d.t==='knife'){const l=[d.x0,d.y0,x,y];lnR.current=l;setLn(l);return}if(d.t==='ms'){setMs([d.x0,d.y0,x,y]);return}if(d.t==='anc'){edit(q=>{q.a[d.n]=[x,y]},false);return}if(d.t==='shape'){edit(q=>{q.paths[d.pi]=shapePath(tool,d.x0,d.y0,x,y)},false);return}
+  edit(g=>{const p=g.paths[d.pi]&&g.paths[d.pi].pts[d.ki];if(!p)return;
+   if(d.t==='pt'){p.x=x;p.y=y}
+   else if(d.t==='new'){if(Math.hypot(x-p.x,y-p.y)>4){p.ox=x-p.x;p.oy=y-p.y;p.ix=-p.ox;p.iy=-p.oy;p.s=1}}
+   else{const a=d.t==='out'?'o':'i',b=d.t==='out'?'i':'o';p[a+'x']=x-p.x;p[a+'y']=y-p.y;if(p.s){p[b+'x']=-p[a+'x'];p[b+'y']=-p[a+'y']}}},false)};
+ const sp=sel&&g.paths[sel.pi]&&g.paths[sel.pi].pts[sel.ki];
+ const up=()=>{const d=drag.current;drag.current=null;if(d&&d.t==='knife'){const l=lnR.current;lnR.current=null;setLn(null);if(l&&Math.hypot(l[2]-l[0],l[3]-l[1])>4){if(!knife(clone(g),l))say('The knife line must cross a closed shape exactly twice');else{snap();edit(q=>knife(q,l),false)}}}};
+ const r=6/k,sw={vectorEffect:'non-scaling-stroke'};
+ const gl=[[0,'baseline'],[XH,'x-height'],[CAP,'cap height'],[ASC,'ascender'],[DESC,'descender']];
+ return <div className="flex-1 min-w-0 min-h-0 relative bg-ink">
+  <svg ref={ref} className="absolute inset-0 w-full h-full" style={{touchAction:'none',cursor:tool==='pen'||tool==='rect'||tool==='oval'||tool==='anchor'||tool==='knife'||tool==='measure'?'crosshair':tool==='hand'?'grab':tool==='zoom'?'zoom-in':tool==='eraser'?'not-allowed':'default'}} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={()=>drag.current=null}>
+   {bg&&<image href={bg} x={ox} y={oy-ASC*k} width={sz.w*3} height={UPM*k} preserveAspectRatio="xMinYMin meet" opacity=".3" style={{pointerEvents:'none'}}/>}
+   <g transform={`translate(${ox} ${oy}) scale(${k} ${-k})`}>
+    {grid&&Array.from({length:25},(_,i)=>(i-4)*100).map(v=><g key={v}><line x1={-300} x2={g.w+300} y1={v} y2={v} stroke={T.fg} strokeOpacity=".05" {...sw}/><line x1={v} x2={v} y1={-300} y2={900} stroke={T.fg} strokeOpacity=".05" {...sw}/></g>)}
+    {guides&&gl.map(([v,n])=><line key={n} x1={-300} x2={g.w+300} y1={v} y2={v} stroke={v===0?T.ac:T.ac} strokeOpacity={v===0?.8:.45} strokeDasharray={v===0?'':'4 4'} {...sw}/>)}
+    {guides&&[0,g.w].map(v=><line key={v} x1={v} x2={v} y1={-300} y2={900} stroke={T.fg} strokeOpacity=".25" {...sw}/>)}
+    <path d={fd} fill={T.fg} fillOpacity=".16" fillRule="nonzero" stroke="none"/>{g.paths.map((p,i)=><path key={i} d={D(p)} fill="none" stroke={T.fg} strokeWidth="1.5" {...sw}/>)}
+    {sp&&[['in',sp.ix,sp.iy],['out',sp.ox,sp.oy]].map(([t,hx,hy])=>(hx||hy)?<g key={t}><line x1={sp.x} y1={sp.y} x2={sp.x+hx} y2={sp.y+hy} stroke={T.ac} {...sw}/><circle cx={sp.x+hx} cy={sp.y+hy} r={r*.8} fill={T.ac} style={{cursor:'grab'}} onPointerDown={e=>grab(e,t,sel.pi,sel.ki)}/></g>:null)}
+    {g.paths.map((p,i)=>p.pts.map((t,j)=><rect key={i+'-'+j} x={t.x-r} y={t.y-r} width={r*2} height={r*2} fill={sel&&sel.pi===i&&sel.ki===j?T.ac:T.bg} stroke={T.ac} strokeWidth="1.5" {...sw} style={{cursor:'pointer'}} onPointerDown={e=>ptDown(e,i,j)}/>))}
+   </g>
+   {ms&&(()=>{const[x0,y0,x1,y1]=ms,dx=x1-x0,dy=y1-y0,len=Math.round(Math.hypot(dx,dy)),ang=Math.round(Math.atan2(dy,dx)*1800/Math.PI)/10,sx=ox+x0*k,sy=oy-y0*k,ex=ox+x1*k,ey=oy-y1*k;return <g style={{pointerEvents:'none'}}><line x1={sx} y1={sy} x2={ex} y2={ey} stroke={T.ac} strokeWidth="1.5"/><circle cx={sx} cy={sy} r="3" fill={T.ac}/><circle cx={ex} cy={ey} r="3" fill={T.ac}/><text x={(sx+ex)/2+8} y={(sy+ey)/2-8} fontSize="12" fontWeight="700" fill={T.ac}>{len} u  (dx {dx}, dy {dy})  {ang}°</text></g>})()}
+   {ln&&<line x1={ox+ln[0]*k} y1={oy-ln[1]*k} x2={ox+ln[2]*k} y2={oy-ln[3]*k} stroke={T.ac} strokeWidth="1.5" strokeDasharray="6 4" style={{pointerEvents:'none'}}/>}
+   {Object.entries(g.a||{}).map(([n,v])=>{const sx=ox+v[0]*k,sy=oy-v[1]*k;return <g key={n} style={{pointerEvents:'none'}}><path d={`M${sx} ${sy-7}l7 7-7 7-7-7z`} fill={n[0]==='_'?T.bg:T.ac} stroke={T.ac} strokeWidth="1.5"/><text x={sx+10} y={sy+4} fontSize="11" fontWeight="700" fill={T.ac}>{n}</text></g>})}
+   {guides&&gl.map(([v,n])=><text key={n} x={8} y={oy-v*k-4} fontSize="10" fill={T.fg} fillOpacity=".4">{n}</text>)}
+  </svg>
+  {empty&&<div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-6"><div className="text-2xl font-extrabold text-ac">Draw your first letter</div><div className="opacity-60 mt-1">Click ‘A’ and start drawing with the Pen tool.</div></div>}
+ </div>;
+}
+
+function Inspector({g,sel,edit,snap,cur,ctx,kern,setKern,onAuto,onClear}){
+ const b=bounds(g),lsb=b?Math.round(b.x0):0,rsb=b?Math.round(g.w-b.x1):0,sp=sel&&g.paths[sel.pi]&&g.paths[sel.pi].pts[sel.ki];
+ const setP=(k,v)=>{snap();edit(x=>{x.paths[sel.pi].pts[sel.ki][k]=v},false)};
+ const smooth=s=>{snap();edit(x=>{const p=x.paths[sel.pi].pts[sel.ki];p.s=s;if(s){if(!p.ox&&!p.oy){p.ox=-p.ix;p.oy=-p.iy}p.ix=-p.ox;p.iy=-p.oy}})};
+ const addPt=()=>{if(!sp)return;edit(x=>{const p=x.paths[sel.pi],A=p.pts[sel.ki],B=p.pts[(sel.ki+1)%p.pts.length];if(sel.ki+1>=p.pts.length&&!p.closed)return;p.pts.splice(sel.ki+1,0,{x:Math.round((A.x+B.x)/2),y:Math.round((A.y+B.y)/2),ix:0,iy:0,ox:0,oy:0,s:0})})};
+ const delPt=()=>{if(!sp)return;edit(x=>{x.paths[sel.pi].pts.splice(sel.ki,1);if(!x.paths[sel.pi].pts.length)x.paths.splice(sel.pi,1)})};
+ const btn="flex-1 px-2 py-1 rounded text-xs border";
+ return <div className="hidden md:block w-60 shrink-0 bg-panel border-l border-rice/10 p-3 overflow-y-auto space-y-4 text-sm">
+  <div className="text-xs uppercase tracking-wider opacity-50">Glyph “{cur}”</div>
+  <div><div className="flex justify-between text-xs opacity-80"><span>Width</span><span>{g.w}</span></div>
+   <input type="range" min="100" max="1200" value={g.w} className="w-full" onPointerDown={snap} onChange={e=>edit(x=>{x.w=+e.target.value},false)}/></div>
+  <div className="grid grid-cols-2 gap-2"><F l="Left bearing" v={lsb} f={v=>{if(!b)return;const d=v-lsb;edit(x=>{x.paths.forEach(p=>p.pts.forEach(t=>t.x+=d));x.w+=d})}}/><F l="Right bearing" v={rsb} f={v=>{if(b)edit(x=>{x.w=Math.round(b.x1+v)})}}/></div>
+  <div><div className="text-xs uppercase tracking-wider opacity-50 mb-2">Preview</div>
+   <div className="flex items-end gap-3 bg-ink rounded p-2 min-h-[90px]">{[12,32,72].map(s=><Gl key={s} g={g} s={s}/>)}</div></div>
+  <div className="space-y-2"><div className="text-xs uppercase tracking-wider opacity-50">Point</div>
+   {sp?<><div className="grid grid-cols-2 gap-2"><F l="X" v={sp.x} f={v=>setP('x',v)}/><F l="Y" v={sp.y} f={v=>setP('y',v)}/></div>
+    <div className="flex gap-2"><button onClick={()=>smooth(0)} className={`${btn} ${!sp.s?'bg-ac text-white border-ac':'border-rice/15'}`}>Corner</button><button onClick={()=>smooth(1)} className={`${btn} ${sp.s?'bg-ac text-white border-ac':'border-rice/15'}`}>Smooth</button></div>
+    <div className="flex gap-2"><button onClick={addPt} className={`${btn} border-rice/15 hover:border-ac`}>Add Point</button><button onClick={delPt} className={`${btn} border-rice/15 hover:border-ac`}>Delete Point</button></div></>
+   :<div className="text-xs opacity-50">Select a point with the Select tool.</div>}</div>
+  <div className="space-y-2"><div className="text-xs uppercase tracking-wider opacity-50">Kerning</div>
+   {[[ctx.prev,cur],[cur,ctx.next]].map(([a,b],i)=>a&&b?<F key={a+b+i} l={a+' '+b} v={kern[a+b]||0} f={v=>setKern(a+b,v)}/>:null)}
+   {!ctx.prev&&!ctx.next&&<div className="text-xs opacity-50">Type a string containing this glyph in the context bar.</div>}</div>
+  <div className="space-y-2"><div className="text-xs uppercase tracking-wider opacity-50">Anchors</div>
+   <div className="text-xs opacity-70">{Object.keys(g.a||{}).join(', ')||'None yet. Use the Anchor tool (A), or auto-place.'}</div>
+   <div className="flex gap-2"><button onClick={onAuto} className="flex-1 px-2 py-1 rounded text-xs border border-rice/15 hover:border-ac">Auto-place</button><button onClick={onClear} className="flex-1 px-2 py-1 rounded text-xs border border-rice/15 hover:border-ac">Clear</button></div></div>
+ </div>;
+}
+
+function Preview({doc,text,setText,inputRef,cur,onPick,presets}){
+ const cs=[...text];
+ return <div className="shrink-0 h-32 bg-panel border-t border-rice/10 px-3 py-2 flex flex-col gap-1">
+  <div className="flex gap-2"><input ref={inputRef} value={text} onChange={e=>setText(e.target.value)} className={fld+' flex-1 min-w-0'} placeholder="Type to test your font…"/>
+   <select value="" onChange={e=>e.target.value&&setText(e.target.value)} className={fld}><option value="">Presets</option>{presets.map(p=><option key={p}>{p}</option>)}</select></div>
+  <div className="flex-1 overflow-x-auto overflow-y-hidden whitespace-nowrap flex items-end">{cs.map((c,i)=>{const gl=doc.glyphs[c],ml=(i&&doc.kern[cs[i-1]+c]||0)*56/UPM;
+   return c===' '?<span key={i} style={{width:20}}/>:<button key={i} onClick={()=>onPick(c)} style={{marginLeft:ml}} className={`rounded ${c===cur?'bg-ac/15 ring-1 ring-ac':''}`}>{done(gl)?<Gl g={gl} s={56}/>:<span className="opacity-50" style={{fontSize:40,lineHeight:'56px',fontFamily:'system-ui'}}>{c}</span>}</button>})}</div></div>;
+}
+
+function Modal({m,close}){
+ const [v,setV]=useState(()=>Object.fromEntries((m.fields||[]).map(f=>[f.k,f.v])));
+ const ok=()=>{m.ok(v);close()};
+ return <div className="fixed inset-0 z-[60] bg-black/60 flex items-center justify-center p-4" onMouseDown={close}>
+  <div className="bg-panel border border-rice/15 rounded-xl w-full max-w-md p-5 shadow-2xl" onMouseDown={e=>e.stopPropagation()}>
+   <div className="font-extrabold mb-3">{m.title}</div>
+   {m.body}
+   {(m.fields||[]).map((f,i)=><label key={f.k} className="block text-xs opacity-80 mb-2">{f.l}{f.area?<textarea rows="6" autoFocus value={v[f.k]} onChange={e=>setV({...v,[f.k]:e.target.value})} className={'w-full '+fld}/>:<input autoFocus={i===0} value={v[f.k]} onChange={e=>setV({...v,[f.k]:e.target.value})} onKeyDown={e=>e.key==='Enter'&&ok()} className={'w-full '+fld}/>}</label>)}
+   <div className="flex justify-end gap-2 mt-3"><button onClick={close} className="px-3 py-1.5 rounded border border-rice/15 text-sm">{m.ok?'Cancel':'Close'}</button>{m.ok&&<button onClick={ok} className="px-3 py-1.5 rounded bg-ac text-white font-bold text-sm">OK</button>}</div>
+  </div></div>;
+}
+
+const KEY='fonta:project';
+const fresh=()=>({meta:{name:'My Font',designer:'',style:'Regular',version:'1.000'},glyphs:{},kern:{},m:{},s:'Regular'});
+const norm=d=>({...fresh(),...d,meta:{...fresh().meta,...d.meta}});
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.glyphs)return norm(d)}catch(e){}return fresh()};
+
+function App(){
+ const [doc,setDoc]=useState(load),docR=useRef(doc);docR.current=doc;
+ const H=useRef({past:[],future:[]}),clip=useRef(null),penR=useRef(-1),fileR=useRef(),draftId=useRef(null),dbR=useRef(null),svgR=useRef(),fontR=useRef(),bgR=useRef(),prevIn=useRef(),tt=useRef();
+ const [cur,setCur]=useState('A'),[tool,setTool]=useState('pen'),[sel,setSel]=useState(null),[zoom,setZoom]=useState(1);
+ const [grid,setGrid]=useState(true),[guides,setGuides]=useState(true),[showPrev,setShowPrev]=useState(true),[dirty,setDirty]=useState(false);
+ const [text,setText]=useState('Hamburgefonstiv'),[modal,setModal]=useState(null),[toast,setToast]=useState('');
+ const [acct,setAcct]=useState(null),[bg,setBg]=useState(null),[view,setView]=useState('edit'),[flt,setFlt]=useState({q:'',cat:'All',st:'All'}),[pan,setPan]=useState([0,0]),[theme,setTheme]=useState(()=>document.documentElement.dataset.theme||'dark'),[recent,setRecent]=useState(()=>{try{return JSON.parse(localStorage.getItem('fonta:recent'))||[]}catch(e){return[]}});
+ T=THEMES[theme];
+ useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('fonta:theme',theme)}catch(e){}},[theme]);
+ const say=m=>{setToast(m);clearTimeout(tt.current);tt.current=setTimeout(()=>setToast(''),2400)};
+ const snap=useCallback(()=>{H.current.past.push(docR.current);if(H.current.past.length>100)H.current.past.shift();H.current.future=[]},[]);
+ const set=(fn,hist=true)=>{if(hist)snap();const n=fn(docR.current);docR.current=n;setDoc(n);setDirty(true)};
+ const g=doc.glyphs[cur]||blank();
+ const edit=(fn,hist=true)=>set(d=>{const x=clone(d.glyphs[cur]||blank());fn(x);return{...d,glyphs:{...d.glyphs,[cur]:x}}},hist);
+ const undo=()=>{const p=H.current.past.pop();if(!p)return;H.current.future.push(docR.current);docR.current=p;setDoc(p);setDirty(true);setSel(null)};
+ const redo=()=>{const n=H.current.future.pop();if(!n)return;H.current.past.push(docR.current);docR.current=n;setDoc(n);setDirty(true);setSel(null)};
+ useEffect(()=>{penR.current=-1;setSel(null)},[cur,tool]);
+ const chars=[...CHARS,...Object.keys(doc.glyphs).filter(c=>!CHARS.includes(c))];
+ const doneN=Object.values(doc.glyphs).filter(done).length;
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(docR.current));setDirty(false);addRecent();say('Saved to this browser')}catch(e){say('Couldn’t save to browser storage')}};
+ const dl=async(name,data)=>{const d=await claude.use('downloads');if(!d)return say('Downloads aren’t available here');try{await d.save({filename:name,data});say('Saved '+name)}catch(e){say(e&&e.code==='declined'?'Save cancelled':'Couldn’t save: '+((e&&e.message)||'unknown error'))}};
+ const slug=()=>(doc.meta.name||'font').replace(/[^\w-]+/g,'-');
+ const mkFont=(style,gs)=>{const O=opentype,idx={},gl=[new O.Glyph({name:'.notdef',advanceWidth:600,path:new O.Path()}),new O.Glyph({name:'space',unicode:32,advanceWidth:300,path:new O.Path()})];
+  for(const[c,x]of Object.entries(gs))if(done(x)&&c!==' ')idx[c]=gl.length,gl.push(new O.Glyph({name:/^[A-Za-z]$/.test(c)?c:'uni'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'),unicode:c.codePointAt(0),advanceWidth:x.w,path:toOT(x)}));
+  const f=new O.Font({familyName:doc.meta.name||'My Font',styleName:style,unitsPerEm:UPM,ascender:ASC,descender:DESC,glyphs:gl});f.idx=idx;return f};
+ const styles=[doc.s,...Object.keys(doc.m)];
+ const exportFont=async(fmt='otf',all=false)=>{const jobs=(all?styles:[doc.s]).map(k=>[k,k===doc.s?doc.glyphs:doc.m[k].glyphs,k===doc.s?doc.kern:doc.m[k].kern]).filter(([,x])=>Object.values(x).some(done));
+  if(!jobs.length)return say('Draw at least one glyph first');
+  try{const files=[];for(const[k,x,kr]of jobs){const f=mkFont(k,x),pr=[];let b=f.toArrayBuffer();for(const[key,val]of Object.entries(kr||{})){const c=[...key];if(val&&c.length===2&&f.idx[c[0]]!==undefined&&f.idx[c[1]]!==undefined)pr.push([f.idx[c[0]],f.idx[c[1]],val])}if(pr.length)b=addTable(b,'GPOS',mkGpos(pr));if(fmt==='woff')b=await toWoff(b);files.push([`${slug()}-${k.replace(/ /g,'')}.${fmt}`,b])}
+   await dl(`${slug()}-${fmt}.zip`,zip(files))}catch(e){say('Export failed: '+e.message)}};
+ const addRecent=()=>{try{const d=docR.current,r=[{n:d.meta.name,t:Date.now(),d},...recent.filter(x=>x.n!==d.meta.name)].slice(0,5);localStorage.setItem('fonta:recent',JSON.stringify(r));setRecent(r)}catch(e){}};
+ const openRecent=r=>{const n=norm(r.d);H.current={past:[],future:[]};draftId.current=null;docR.current=n;setDoc(n);setDirty(false);say('Opened '+r.n)};
+ const openFile=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.glyphs)throw 0;d=norm(d);H.current={past:[],future:[]};draftId.current=null;docR.current=d;setDoc(d);setDirty(false);say('Opened '+f.name)}catch(x){say('That isn’t a valid .fonta file')}};r.readAsText(f);e.target.value=''};
+ const ask=(title,fields,ok)=>setModal({title,fields,ok});
+ const putGlyphs=(map,msg)=>{const ks=Object.keys(map);if(!ks.length)return say('Nothing to import');set(d=>({...d,glyphs:{...d.glyphs,...map}}));setCur(ks[0]);say(msg||'Imported '+ks.length+' glyph(s)')};
+ const svgIn=async e=>{const map={};for(const f of e.target.files){const g2=svgToGlyph(await f.text());if(!g2)continue;const n=f.name.replace(/\.svg$/i,''),m=n.match(/^(?:u\+?|uni)([0-9a-f]{4,6})$/i);map[m?String.fromCodePoint(parseInt(m[1],16)):[...n].length===1?n:cur]=g2}e.target.value='';putGlyphs(map)};
+ const pasteSvg=()=>ask('Paste SVG',[{k:'t',l:'SVG markup',v:'',area:true}],v=>{const g2=svgToGlyph(v.t);g2?edit(x=>{x.paths=g2.paths;x.w=g2.w}):say('No paths found in that SVG')});
+ const fontIn=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=opentype.parse(await f.arrayBuffer()),sc=UPM/o.unitsPerEm,map={};for(let i=0;i<o.glyphs.length&&Object.keys(map).length<700;i++){const gl=o.glyphs.get(i);if(!gl.unicode||gl.unicode<33)continue;map[String.fromCodePoint(gl.unicode)]={w:Math.round(gl.advanceWidth*sc),paths:xf(parseD(cmdD(gl.path.commands)),sc,sc,0,0)}}putGlyphs(map,'Imported '+Object.keys(map).length+' glyphs from '+f.name)}catch(x){say('Couldn’t read that font file')}};
+ const setStyle=k=>set(d=>{if(k===d.s||!d.m[k])return d;const m={...d.m,[d.s]:{glyphs:d.glyphs,kern:d.kern}},n=m[k];delete m[k];return{...d,m,s:k,glyphs:n.glyphs,kern:n.kern,meta:{...d.meta,style:k}}});
+ const addStyle=k=>set(d=>({...d,m:{...d.m,[d.s]:{glyphs:d.glyphs,kern:d.kern}},s:k,glyphs:clone(d.glyphs),kern:{...d.kern},meta:{...d.meta,style:k}}));
+ const setKern=(k,v)=>set(d=>({...d,kern:{...d.kern,[k]:v}}));
+ const toggleTheme=()=>setTheme(t=>t==='dark'?'light':'dark');
+ const cs=[...text],ci=cs.indexOf(cur),ctx={prev:ci>0&&cs[ci-1]!==' '?cs[ci-1]:'',next:ci>=0&&cs[ci+1]&&cs[ci+1]!==' '?cs[ci+1]:''};
+ const nb=d=>{const c=cs[ci+d];if(ci>=0&&c&&c!==' ')setCur(c)};
+ const zoomBy=f=>setZoom(z=>Math.max(.3,Math.min(6,z*f)));
+ const addG=()=>ask('Add Glyph',[{k:'c',l:'Character',v:''}],v=>{const c=[...v.c][0];if(c){if(!docR.current.glyphs[c])set(d=>({...d,glyphs:{...d.glyphs,[c]:blank()}}));setCur(c)}});
+ const dupG=()=>ask('Duplicate Glyph',[{k:'c',l:`Copy “${cur}” to character`,v:''}],v=>{const c=[...v.c][0];if(c){set(d=>({...d,glyphs:{...d.glyphs,[c]:clone(g)}}));setCur(c)}});
+ const renG=()=>ask('Rename Glyph',[{k:'c',l:`Move “${cur}” to character`,v:cur}],v=>{const c=[...v.c][0];if(c&&c!==cur){set(d=>{const n={...d.glyphs,[c]:d.glyphs[cur]||blank()};delete n[cur];return{...d,glyphs:n}});setCur(c)}});
+ const widthG=()=>ask('Set Advance Width',[{k:'w',l:'Width (font units)',v:g.w}],v=>edit(x=>{x.w=Math.max(0,Math.round(+v.w)||600)}));
+ const infoF=()=>ask('Font Info',[{k:'name',l:'Font name',v:doc.meta.name},{k:'designer',l:'Designer',v:doc.meta.designer},{k:'style',l:'Style',v:doc.meta.style},{k:'version',l:'Version',v:doc.meta.version}],v=>set(d=>({...d,meta:{...d.meta,...v}})));
+ const copyG=()=>{clip.current=clone(g);say('Copied “'+cur+'”')};
+ const pasteG=()=>clip.current?set(d=>({...d,glyphs:{...d.glyphs,[cur]:clone(clip.current)}})):say('Nothing to paste yet');
+ const clearG=()=>edit(x=>{x.paths=[]});
+ const delG=()=>{set(d=>{const n={...d.glyphs};delete n[cur];return{...d,glyphs:n}})};
+ const newF=()=>ask('New Font — discard the current font?',[],()=>{});
+ const doNew=()=>{H.current={past:[],future:[]};draftId.current=null;const d=fresh();docR.current=d;setDoc(d);setDirty(true);setCur('A')};
+ useEffect(()=>{(async()=>{try{const[u,db]=await Promise.all([claude.use('user'),claude.use('db')]);if(!u||!db)return;const me=await u.me();if(!me.id)return;dbR.current=db;setAcct({id:me.id,name:me.name||'You',av:me.avatarUrl})}catch(e){}})()},[]);
+ const col=()=>dbR.current.collection('data/users/'+acct.id+'/drafts');
+ const signIn=()=>setModal({title:'Sign in',body:<div className="text-sm space-y-2 mb-2"><p>Drafts are saved to your Claude account, so you need to be signed in to claude.ai when you open this page.</p><p className="opacity-70">Open the page from your Claude account (or accept an invite to it), then reload. Until then, Save keeps your work in this browser.</p></div>});
+ const saveDraft=async(quiet)=>{if(!acct)return signIn();try{const d=docR.current,z=await gz(JSON.stringify(d));if(z.length>240000)return say('This font is too large to save as a draft');const id=draftId.current||('d'+Date.now().toString(36));await col().doc(id).set({n:d.meta.name,t:Date.now(),g:Object.values(d.glyphs).filter(done).length,z});draftId.current=id;say(quiet===true?'Draft autosaved':'Draft saved to your account')}catch(e){say('Couldn’t save draft: '+((e&&e.message)||'error'))}};
+ const openDraft=async r=>{try{const n=norm(JSON.parse(await gun(r.z)));H.current={past:[],future:[]};docR.current=n;setDoc(n);setDirty(false);draftId.current=r.id;setModal(null);say('Opened draft '+r.n)}catch(e){say('Couldn’t open that draft')}};
+ const openDrafts=()=>acct?setModal({title:'My Drafts',body:<Drafts col={col()} onOpen={openDraft}/>}):signIn();
+ const openAccount=()=>setModal({title:'Your account',body:<div className="space-y-3 mb-2"><div className="flex items-center gap-3"><img src={acct.av} alt="" className="h-10 w-10 rounded-full"/><div className="min-w-0"><div className="font-semibold truncate">{acct.name}</div><div className="text-xs opacity-60">Signed in with Claude</div></div></div><div className="flex gap-2"><button onClick={()=>{setModal(null);saveDraft()}} className="flex-1 px-3 py-1.5 rounded bg-ac text-white text-sm font-semibold">Save draft now</button><button onClick={()=>{setModal(null);openDrafts()}} className="flex-1 px-3 py-1.5 rounded border border-rice/20 text-sm">My drafts</button></div><p className="text-xs opacity-60">This page follows your Claude account. To sign out, sign out of claude.ai.</p></div>});
+ useEffect(()=>{if(!acct||!dirty)return;const t=setTimeout(()=>saveDraft(true),15000);return()=>clearTimeout(t)},[doc,acct]);
+ const buildAcc=()=>{const r=compose(cur,docR.current.glyphs);if(!r)return say('Needs a drawn base letter and mark(s), each with anchors. Try Auto-place Anchors (all drawn).');set(d=>({...d,glyphs:{...d.glyphs,[cur]:r}}));say('Built “'+cur+'” from '+[...cur.normalize('NFD')].join(' + '))};
+ const buildAll=()=>{let n=0;const gs={...docR.current.glyphs};for(const c of SETS.Accents){const r=compose(c,gs);if(r){gs[c]=r;n++}}if(!n)return say('Nothing to build yet: draw base letters and marks, then auto-place their anchors');set(d=>({...d,glyphs:gs}));say('Built '+n+' accented glyph'+(n===1?'':'s'))};
+ const autoAll=()=>{let n=0;set(d=>{const gs={};for(const[c,x]of Object.entries(d.glyphs)){const y=clone(x);if(done(y)&&!y.a&&['Upper','Lower','Marks'].includes(catOf(c))){autoA(y,catOf(c)==='Marks');n++}gs[c]=y}return{...d,glyphs:gs}});say('Placed anchors on '+n+' glyph(s). Drag them with the Anchor tool to fine-tune.')};
+ const askX=all=>ask(all?'Transform All Glyphs':'Transform Glyph',[{k:'sx',l:'Width scale %',v:'100'},{k:'sy',l:'Height scale %',v:'100'},{k:'sl',l:'Slant ° (use 12 for an italic)',v:'0'},{k:'r',l:'Rotate °',v:'0'},{k:'f',l:'Flip (h or v, blank = none)',v:''}],v=>all?set(d=>{const gs={};for(const[c,x]of Object.entries(d.glyphs)){const y=clone(x);if(done(y))doX(y,v);gs[c]=y}return{...d,glyphs:gs}}):edit(x=>doX(x,v)));
+ const askS=all=>ask(all?'Sidebearings (all drawn glyphs)':'Sidebearings',[{k:'l',l:'Left (blank = keep)',v:''},{k:'r',l:'Right (blank = keep)',v:''}],v=>all?set(d=>{const gs={};for(const[c,x]of Object.entries(d.glyphs)){const y=clone(x);if(done(y))sbear(y,v.l.trim(),v.r.trim());gs[c]=y}return{...d,glyphs:gs}}):edit(x=>sbear(x,v.l.trim(),v.r.trim())));
+ const [inst,setInst]=useState(null);
+ useEffect(()=>{const f=e=>{e.preventDefault();setInst(e)};window.addEventListener('beforeinstallprompt',f);return()=>window.removeEventListener('beforeinstallprompt',f)},[]);
+ const keys=[['Ctrl+Z','Undo'],['Ctrl+Y','Redo'],['Ctrl+S','Save'],['Ctrl+O','Open'],['Ctrl+C / V','Copy / paste glyph'],['Ctrl+D','Duplicate glyph'],['Ctrl+E','Export font'],['Ctrl + / −','Zoom'],['Ctrl+0','Reset zoom'],['V P E Z R O H A K M','Select, Pen, Eraser, Zoom, Rectangle, Oval, Hand, Anchor, Knife, Measure'],['Alt + ←/→','Previous / next glyph in the context string'],['Ctrl+1 / 2','Font View / Edit View'],['Delete','Delete selected point'],['Esc','Finish current path']];
+ const info=(title,body)=>setModal({title,body});
+ const menus=[
+  {l:'File',items:[{l:'New Font',f:()=>setModal({title:'New Font',body:<p className="text-sm opacity-80 mb-3">Start over? Unsaved work will be lost.</p>,ok:doNew})},{l:'Open Project…',k:'Ctrl+O',f:()=>fileR.current.click()},{l:'Save Project',k:'Ctrl+S',f:save},{l:'Save As…',f:()=>dl(slug()+'.fonta.json',JSON.stringify(doc,null,1))},...recent.map(r=>({l:'Recent: '+r.n,f:()=>openRecent(r)})),{sep:1},{l:'Import SVG(s)…',f:()=>svgR.current.click()},{l:'Paste SVG…',f:pasteSvg},{l:'Import Font (.ttf .otf .woff)…',f:()=>fontR.current.click()}]},
+  {l:'Edit',items:[{l:'Undo',k:'Ctrl+Z',f:undo},{l:'Redo',k:'Ctrl+Y',f:redo},{sep:1},{l:'Copy Glyph',k:'Ctrl+C',f:copyG},{l:'Paste Glyph',k:'Ctrl+V',f:pasteG},{l:'Clear Glyph',f:clearG},{l:'Delete Glyph',f:delG}]},
+  {l:'Glyph',items:[{l:'Add Glyph…',f:addG},{l:'Duplicate Glyph…',k:'Ctrl+D',f:dupG},{l:'Rename Glyph…',f:renG},{l:'Set Advance Width…',f:widthG},{sep:1},{l:'Add Extremes',f:()=>edit(extremes)},{l:'Correct Direction',f:()=>edit(fix)},{sep:1},{l:'Auto-place Anchors',f:()=>edit(x=>autoA(x,catOf(cur)==='Marks'))},{l:'Auto-place Anchors (all drawn)',f:autoAll},{l:'Build Accented Glyph',f:buildAcc},{l:'Build All Accents',f:buildAll},{sep:1},{l:'Transform Glyph…',f:()=>askX(false)},{l:'Transform All Glyphs…',f:()=>askX(true)},{l:'Set Sidebearings…',f:()=>askS(false)},{l:'Set Sidebearings (all drawn)…',f:()=>askS(true)}]},
+  {l:'View',items:[{l:'Zoom In',k:'Ctrl+=',f:()=>zoomBy(1.25)},{l:'Zoom Out',k:'Ctrl+-',f:()=>zoomBy(.8)},{l:'Reset Zoom',k:'Ctrl+0',f:()=>setZoom(1)},{sep:1},{l:'Toggle Grid',c:grid,f:()=>setGrid(!grid)},{l:'Toggle Guides',c:guides,f:()=>setGuides(!guides)},{l:'Toggle Preview Mode',c:showPrev,f:()=>setShowPrev(!showPrev)},{sep:1},{l:'Font View',k:'Ctrl+1',c:view==='font',f:()=>setView('font')},{l:'Edit View',k:'Ctrl+2',c:view==='edit',f:()=>setView('edit')},{l:'Light / Dark Mode',f:toggleTheme},{sep:1},{l:'Load Tracing Image…',f:()=>bgR.current.click()},{l:'Remove Tracing Image',d:!bg,f:()=>setBg(null)}]},
+  {l:'Font',items:[{l:'Font Info…',f:infoF},{l:'Test Text',f:()=>{setShowPrev(true);setTimeout(()=>prevIn.current&&prevIn.current.focus(),50)}},{l:'Spacing / Kerning',f:()=>{setView('edit');setShowPrev(true);setText(PRESETS[1]);say('Pick a glyph, then set pair values in the Inspector')}},{sep:1},...['Italic','Bold','Bold Italic'].filter(k=>!styles.includes(k)).map(k=>({l:'Add Style: '+k,f:()=>addStyle(k)}))]},
+  {l:'Export',items:[{l:'Export OTF',k:'Ctrl+E',f:()=>exportFont()},{l:'Export WOFF',f:()=>exportFont('woff')},{l:'Export Family (all styles)',f:()=>exportFont('otf',true)},{l:'Export Project JSON',f:()=>dl(slug()+'.fonta.json',JSON.stringify(doc,null,1))}]},
+  {l:'Help',items:[{l:'How to Use',f:()=>info('How to Use',<ol className="text-sm opacity-90 list-decimal pl-5 space-y-1"><li>Pick a letter on the left.</li><li>Pen tool: click for corner points, drag to make curves, click the first point to close.</li><li>Select tool: drag points and pink handles. Set Corner or Smooth on the right.</li><li>Draw holes (like in “O”) as a second, inner shape.</li><li>Set width and bearings, then type in the preview to test.</li><li>Accents: draw base letters and the marks (◌́ ◌̣ …), choose Glyph → Auto-place Anchors (all drawn), then Build All Accents.</li><li>Save, then Export Font.</li></ol>)},{l:'Keyboard Shortcuts',f:()=>info('Keyboard Shortcuts',<div className="text-sm space-y-1">{keys.map(([a,b])=><div key={a} className="flex justify-between"><span className="text-ac">{a}</span><span className="opacity-80">{b}</span></div>)}</div>)},{l:'About Fonta',f:()=>info('About Fonta',<p className="text-sm opacity-80">Fonta is a browser-based font maker. Draw glyphs with Bezier curves, preview them live and export an installable font. Projects are stored in this browser.</p>)}]}];
+ const kd=useRef();kd.current=e=>{
+  if(e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();nb(e.key==='ArrowLeft'?-1:1);return}
+  const t=e.target,typing=t.tagName==='INPUT'&&t.type!=='range',m=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+  if(m){const a={z:e.shiftKey?redo:undo,y:redo,s:save,o:()=>fileR.current.click(),e:()=>exportFont(),'1':()=>setView('font'),'2':()=>setView('edit'),d:dupG,'=':()=>zoomBy(1.25),'+':()=>zoomBy(1.25),'-':()=>zoomBy(.8),'0':()=>setZoom(1)};
+   if(!typing&&k==='c')a.c=copyG;if(!typing&&k==='v')a.v=pasteG;if(a[k]){e.preventDefault();a[k]()}return}
+  if(typing)return;
+  if(e.key==='Escape')penR.current=-1;
+  else if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();edit(x=>{x.paths[sel.pi].pts.splice(sel.ki,1);if(!x.paths[sel.pi].pts.length)x.paths.splice(sel.pi,1)});setSel(null)}
+  else{const T={v:'select',p:'pen',e:'eraser',z:'zoom',a:'anchor',k:'knife',m:'measure',r:'rect',o:'oval',h:'hand'}[k];if(T)setTool(T)}};
+ useEffect(()=>{const f=e=>kd.current(e);window.addEventListener('keydown',f);const b=e=>{if(dirty){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',b);return()=>{window.removeEventListener('keydown',f);window.removeEventListener('beforeunload',b)}},[dirty]);
+ const tools=[['select','Select (V)','↖'],['pen','Pen (P)','✒'],['eraser','Eraser (E)','⌫'],['knife','Knife (K)','k'],['measure','Measure (M)','m'],['anchor','Anchor (A)','◇'],['rect','Rectangle (R)','▭'],['oval','Oval (O)','◯'],['hand','Hand (H)','✋'],['zoom','Zoom (Z)','⌕']];
+ return <div className="h-full flex flex-col select-none">
+  <MenuBar menus={menus} right={<>{[['edit','Edit View'],['font','Font View']].map(([v,l])=><button key={v} onClick={()=>setView(v)} className={`px-2.5 py-1 rounded text-xs ${view===v?'bg-ac text-white':'hover:bg-rice/10'}`}>{l}</button>)}{acct?<button onClick={openAccount} className="flex items-center gap-1.5 text-xs px-1.5 py-0.5 rounded hover:bg-rice/10" title={acct.name+' — account and drafts'}><img src={acct.av} alt="" className="h-5 w-5 rounded-full"/><span className="max-w-[110px] truncate hidden sm:inline">{acct.name}</span></button>:(inst?<button onClick={()=>{inst.prompt();setInst(null)}} className="px-2.5 py-1 rounded text-xs bg-ac text-white font-semibold">Install app</button>:null)}<button title="Light / dark mode" onClick={toggleTheme} className="px-2 py-1 rounded hover:bg-rice/10">{theme==='dark'?'☀':'☾'}</button></>}/>
+  {view==='font'?<GlyphList big chars={chars} doc={doc} cur={cur} setCur={setCur} onAdd={addG} flt={flt} setFlt={setFlt} onOpen={c=>{setCur(c);setView('edit')}}/>:<div className="flex-1 min-h-0 flex flex-col md:flex-row">
+   <GlyphList chars={chars} doc={doc} cur={cur} setCur={setCur} onAdd={addG} flt={flt} setFlt={setFlt}/>
+   <div className="flex-1 min-w-0 min-h-0 flex flex-col relative">
+    <div className="absolute left-3 top-3 z-10 flex flex-col gap-1 bg-panel/90 border border-rice/10 rounded-lg p-1">{tools.map(([id,t,ic])=><button key={id} title={t} onClick={()=>setTool(id)} className={`w-9 h-9 rounded-md flex items-center justify-center ${tool===id?'bg-ac text-white':'hover:bg-rice/10'}`}><Ico k={id}/></button>)}</div>
+    <Canvas g={g} tool={tool} sel={sel} setSel={setSel} edit={edit} snap={snap} zoom={zoom} setZoom={setZoom} grid={grid} guides={guides} empty={!doneN&&!g.paths.length} say={say} bg={bg} penR={penR} pan={pan} setPan={setPan} isMark={catOf(cur)==='Marks'}/>
+    {showPrev&&<Preview doc={doc} text={text} setText={setText} inputRef={prevIn} cur={cur} onPick={setCur} presets={PRESETS}/>}
+   </div>
+   <Inspector g={g} sel={sel} edit={edit} snap={snap} cur={cur} ctx={ctx} kern={doc.kern} setKern={setKern} onAuto={()=>edit(x=>autoA(x,catOf(cur)==='Marks'))} onClear={()=>edit(x=>{delete x.a})}/>
+  </div>}
+  <div className="h-9 shrink-0 bg-panel border-t border-rice/10 flex items-center gap-4 px-3 text-xs">
+   <span>Glyph <b className="text-ac">{cur}</b></span><span>Zoom {Math.round(zoom*100)}%</span><select value={doc.s} onChange={e=>setStyle(e.target.value)} className={fld+' !py-0.5 text-xs'}>{styles.map(k=><option key={k}>{k}</option>)}</select><span className="hidden sm:inline">{doneN} glyph{doneN===1?'':'s'} done</span>
+   <span className={dirty?'text-ac':'opacity-50'}>{dirty?'● Unsaved changes':'Saved'}</span>
+   {toast&&<span className="text-rice/90 truncate">{toast}</span>}
+   <button onClick={()=>exportFont()} className="ml-auto px-4 py-1.5 rounded-md bg-ac text-white font-extrabold hover:brightness-110">Export Font</button>
+  </div>
+  <input ref={fileR} type="file" accept=".fonta,.json,application/json" className="hidden" onChange={openFile}/>
+  <input ref={svgR} type="file" accept=".svg,image/svg+xml" multiple className="hidden" onChange={svgIn}/>
+  <input ref={bgR} type="file" accept="image/*" className="hidden" onChange={e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{setBg(r.result);say('Tracing image loaded. Remove it from View when done.')};r.readAsDataURL(f)}}/>
+  <input ref={fontR} type="file" accept=".ttf,.otf,.woff" className="hidden" onChange={fontIn}/>
+  {modal&&<Modal m={modal} close={()=>setModal(null)}/>}
+ </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
